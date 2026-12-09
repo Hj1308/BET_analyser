@@ -425,15 +425,9 @@ def read_bet_xls(filepath: str) -> dict:
 # Normalised loop-area threshold above which an adsorption/desorption branch
 # pair is treated as a mesopore capillary-condensation loop (the Type IV/V
 # signature). This is a heuristic, not a physical law. Measured normalised
-# areas on the audit samples:
-#   - 13BgOH.xls : 0.0125   (below -> no loop)
-#   - 14H.xls    : 0.0215   (~8% above -> loop, uncertain)
-#   - 9.xls      : 0.0221   (~10% above -> loop, uncertain)
-#   - g-OH.xls   : 0.0459   (well above -> loop)
-#   - 10.xls     : 0.0518   (well above -> loop)
-# Synthetic fixtures: TypeIV_H1 = 0.0334, TypeV_H2 = 0.0317 (both above).
-# 14H and 9 sit only ~8-10% above the threshold, so classifications whose loop
-# area is near 0.02 are uncertain. Exposed as a keyword argument on
+# areas: synthetic fixtures TypeIV_H1 = 0.0334, TypeV_H2 = 0.0317 (both
+# above). The audit samples (unpublished, not listed) fell on both sides of
+# the threshold, some within ~10% of it, so classifications whose loop area is near 0.02 are uncertain. Exposed as a keyword argument on
 # classify_isotherm so it can be overridden.
 HYSTERESIS_AREA_THRESHOLD = 0.02
 

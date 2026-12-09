@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- t-plot model selection: AICc now counts the error variance as a parameter
+  (K = p + 1; Burnham & Anderson 2002) — K = 2 for the single line, 4 for the
+  two-segment fit (was 1 and 3). This reduces spurious micropore bends on
+  non-porous data; on simulated straight-line t-plots the false-bend rate fell
+  from 12.3 % to 4.8 % at n = 10.
+- Removed instrument-sample names and measured values from code comments and
+  the roadmap; audit samples are now described without names or numbers.
 - **Critical:** `np.trapz` (removed in NumPy 2.0) broke `classify_hysteresis` at
   runtime, and with it both the CLI and the Streamlit app. Replaced with a
   `np.trapezoid` / `np.trapz` shim.

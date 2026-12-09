@@ -56,15 +56,13 @@ Two model formulas are implemented here; the choice is explicit via the
       non-polar surfaces.
   * "halsey"        — t = 3.54 * (-5 / ln(P/P0))**(1/3)        [Angstrom]
 
-On the two instrument files that carry their own t-plot values (`10.xls`,
-`14H.xls`), Halsey reproduced the instrument's *total* area `a1` to 2.3-2.5 %
-versus 8.6-12 % for Harkins-Jura. Harkins-Jura remains the default only for
-backward compatibility; the choice is exposed and should be revisited per
-sample. Separately, `S_external/S_BET` rises monotonically with falling BET C
-across the five audit samples, crossing 1.0 near C ≈ 65 (g-OH 1.489 at C 9.3,
-9(BC) 1.234 at 32.1, 13BgOH 1.176 at 34.5, 10 1.069 at 57.6, 14H 0.960 at
-95.8). With n = 5 this is indicative, not proven — it is reported here as a
-correlation, not asserted as causation.
+On two unpublished instrument files that carry their own t-plot values,
+Halsey reproduced the instrument's *total* area `a1` more closely than
+Harkins-Jura. Harkins-Jura remains the default only for backward
+compatibility; the choice is exposed and should be revisited per sample.
+Separately, on the five (unpublished) audit samples `S_external/S_BET` rose
+as BET C fell, exceeding 1.0 at low C. With n = 5 this is indicative, not
+proven — it is reported here as a correlation, not asserted as causation.
 
 A tabulated reference curve (e.g. graphitised carbon black, GCB) can be added
 later as a data file: register it in ``REFERENCE_CURVES`` (a plain
@@ -483,10 +481,21 @@ def fit_two_segment(t, v, t_min: float, t_max: float,
     }
 
 
+# AICc parameter counts. For least squares, K = p + 1: the p regression
+# coefficients plus the error variance sigma^2, which is also estimated
+# (Burnham & Anderson 2002, §2.2; same convention as CatLab-Tools).
+#   single line through the origin: p = 1 (slope)                  -> K = 2
+#   two-segment fit:                p = 3 (slope1, slope2, int2)   -> K = 4
+# The split point chosen by the grid search is not counted (see ROADMAP).
+K_SINGLE_LINE = 1 + 1
+K_TWO_SEGMENT = 3 + 1
+
+
 def _aicc(n: int, sse: float, k: int) -> float:
     """Small-sample-corrected Akaike information criterion.
 
-    ``AICc = n·ln(SSE/n) + 2k + 2k(k+1)/(n−k−1)``; lower is better. A perfect
+    ``AICc = n·ln(SSE/n) + 2k + 2k(k+1)/(n−k−1)``; lower is better. ``k`` is
+    the total number of estimated parameters including σ² (K = p + 1). A perfect
     fit (SSE = 0) returns ``-inf``; an undefined value (too few points, or
     non-finite/negative SSE) returns ``+inf``.
     """
@@ -510,7 +519,7 @@ def fit_tplot_model(t, v, t_min: float, t_max: float,
     FIX A — a bend is only reported when it is statistically justified. A single
     origin-constrained line (1 parameter) is always fitted first; the best
     *physically valid* two-segment fit (3 parameters: slope1, slope2, intercept2)
-    is then compared with the small-sample-corrected AICc. Raw SSE is not used,
+    is then compared, with K = p + 1 (σ² counted) for each model, with the small-sample-corrected AICc. Raw SSE is not used,
     because two segments always fit at least as well as one. AICc is chosen over
     an F-test because it penalises the extra parameters without an arbitrary
     p-value threshold, and its small-sample correction suits the short windows
@@ -545,10 +554,10 @@ def fit_tplot_model(t, v, t_min: float, t_max: float,
     slope0 = float(np.dot(t, v) / np.dot(t, t))
     sse0 = float(np.sum((slope0 * t - v) ** 2))
     r2_0 = 1.0 - sse0 / max(float(np.dot(v, v)), 1e-30)
-    aicc0 = _aicc(n, sse0, 1)
+    aicc0 = _aicc(n, sse0, K_SINGLE_LINE)
 
     two = fit_two_segment(t, v, t_min, t_max, split_t_min)
-    aicc_two = _aicc(n, two["sse"], 3) if two is not None else float("inf")
+    aicc_two = _aicc(n, two["sse"], K_TWO_SEGMENT) if two is not None else float("inf")
 
     if two is not None and aicc_two < aicc0:
         result = dict(two)
