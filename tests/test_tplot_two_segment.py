@@ -175,7 +175,7 @@ def test_sufficiency_gate_passes_with_enough_low_pressure_points():
 
 
 def test_gate_requires_primary_filling_point():
-    # 3+ points below 0.08 but none below 0.015 (9.xls-like) -> refused: the
+    # 3+ points below 0.08 but none below 0.015 (e.g. an audit sample) -> refused: the
     # wider-micropore points do not carry the steep primary-filling slope.
     p = np.array([0.03, 0.05, 0.07, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6])
     v = np.linspace(5.0, 100.0, len(p))

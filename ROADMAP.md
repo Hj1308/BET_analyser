@@ -16,10 +16,9 @@ The t-plot uses Harkins-Jura, which derives from oxidic surfaces. Microtrac
 AppNote B-AD-010 shows the instrument using a GCB (graphitised carbon black)
 reference for a carbon sample, which is the correct family for these materials.
 
-Evidence it matters: across the five audit samples `S_external / S_BET` falls
-monotonically with rising BET C constant — 1.489 at C 9.3, 1.234 at 32.1, 1.176
-at 34.5, 1.069 at 57.6, 0.960 at 95.8 — crossing 1.0 near C ≈ 65. With n = 5
-that is indicative, not proven.
+Evidence it matters: across the five (unpublished) audit samples
+`S_external / S_BET` fell monotonically as the BET C constant rose, exceeding
+1.0 at low C. With n = 5 that is indicative, not proven.
 
 `REFERENCE_CURVES` in `tplot_analysis.py` is already a name → callable registry,
 so adding a tabulated curve is a data file plus an interpolating callable, with
@@ -59,23 +58,25 @@ reader does not mistake one for the other.
 No unit tests. CI has a byte-compile check, which catches syntax errors only.
 Real coverage would use Streamlit's `AppTest` harness.
 
+#### 5b. t-plot AICc: should the split point count as a parameter?
+
+Since the K = p + 1 fix the single line uses K = 2 and the two-segment fit
+K = 4. The split index is chosen by grid search and is not counted; in
+segmented regression it is often counted (K = 5). On simulated straight-line
+data with n = 20 the false-bend rate is still ~22 %. Counting the split
+would make bend detection more conservative — a scientific choice to make
+deliberately, with a test on real micropore data.
+
 ### Experimental protocol
 
 #### 6. Measurement guidance — not a code item
 
-All five audit samples fail the t-plot data-sufficiency gate. Counts of
-adsorption points below p/p₀ = 0.08 and 0.015:
-
-| sample | min p/p₀ | < 0.08 | < 0.015 |
-|--------|----------|--------|---------|
-| 9.xls | 0.0291 | 3 | 0 |
-| 14H.xls | 0.0068 | 2 | 1 |
-| 13BgOH.xls | 0.0119 | 1 | 1 |
-| g-OH.xls | 0.0136 | 1 | 1 |
-| 10.xls | 0.0168 | 1 | 0 |
+All five audit samples (unpublished, not listed) fail the t-plot
+data-sufficiency gate.
 
 A t-plot micropore analysis needs at least one point below p/p₀ ≈ 0.015 and at
-least three below 0.08. `14H.xls` reached 0.0068, so the instrument is capable —
+least three below 0.08. At least one audit run reached below 0.015, so the
+instrument is capable —
 the limitation is the measurement-range setting, not the hardware. Until a run
 with adequate low-pressure sampling exists, the two-segment t-plot cannot be
 exercised on real data at all. No software change addresses this.
