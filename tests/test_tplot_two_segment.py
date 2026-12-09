@@ -175,7 +175,7 @@ def test_sufficiency_gate_passes_with_enough_low_pressure_points():
 
 
 def test_gate_requires_primary_filling_point():
-    # 3+ points below 0.08 but none below 0.015 (9.xls-like) -> refused: the
+    # 3+ points below 0.08 but none below 0.015 (e.g. an audit sample) -> refused: the
     # wider-micropore points do not carry the steep primary-filling slope.
     p = np.array([0.03, 0.05, 0.07, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6])
     v = np.linspace(5.0, 100.0, len(p))
@@ -189,3 +189,27 @@ def test_gate_requires_primary_filling_point():
     assert r["V_micro_cm3g"] is None
     assert "p/p0 = 0.015" in r["micropore_analysis_reason"]
     assert "p/p0 = 0.08" not in r["micropore_analysis_reason"]  # first layer passed
+
+
+# --- AICc parameter count: K = p + 1 (sigma^2 counted) ---------------------
+
+def test_aicc_counts_error_variance_as_a_parameter():
+    # K = p + 1 (Burnham & Anderson 2002): one slope + sigma^2 for the single
+    # line, three coefficients + sigma^2 for the two-segment fit.
+    from tplot_analysis import K_SINGLE_LINE, K_TWO_SEGMENT
+    assert K_SINGLE_LINE == 2
+    assert K_TWO_SEGMENT == 4
+
+
+def test_reported_aicc_uses_k_equal_p_plus_one():
+    from tplot_analysis import _aicc
+    t = _grid()
+    v = _two_segment(t, 12.0, 4.0, 4.5)
+    v = v + 0.02 * np.sin(7.0 * t)          # deterministic, non-zero SSE
+    res = fit_tplot_model(t, v, 3.5, 6.5)
+    assert res["model"] == "two_segment"
+    two = fit_two_segment(t, v, 3.5, 6.5)
+    assert res["aicc"] == round(_aicc(len(t), two["sse"], 4), 3)
+    slope0 = float(np.dot(t, v) / np.dot(t, t))
+    sse0 = float(np.sum((slope0 * t - v) ** 2))
+    assert res["aicc_single_line"] == round(_aicc(len(t), sse0, 2), 3)
