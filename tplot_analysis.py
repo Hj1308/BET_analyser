@@ -56,15 +56,13 @@ Two model formulas are implemented here; the choice is explicit via the
       non-polar surfaces.
   * "halsey"        — t = 3.54 * (-5 / ln(P/P0))**(1/3)        [Angstrom]
 
-On the two instrument files that carry their own t-plot values (`10.xls`,
-`14H.xls`), Halsey reproduced the instrument's *total* area `a1` to 2.3-2.5 %
-versus 8.6-12 % for Harkins-Jura. Harkins-Jura remains the default only for
-backward compatibility; the choice is exposed and should be revisited per
-sample. Separately, `S_external/S_BET` rises monotonically with falling BET C
-across the five audit samples, crossing 1.0 near C ≈ 65 (g-OH 1.489 at C 9.3,
-9(BC) 1.234 at 32.1, 13BgOH 1.176 at 34.5, 10 1.069 at 57.6, 14H 0.960 at
-95.8). With n = 5 this is indicative, not proven — it is reported here as a
-correlation, not asserted as causation.
+On two unpublished instrument files that carry their own t-plot values,
+Halsey reproduced the instrument's *total* area `a1` more closely than
+Harkins-Jura. Harkins-Jura remains the default only for backward
+compatibility; the choice is exposed and should be revisited per sample.
+Separately, on the five (unpublished) audit samples `S_external/S_BET` rose
+as BET C fell, exceeding 1.0 at low C. With n = 5 this is indicative, not
+proven — it is reported here as a correlation, not asserted as causation.
 
 A tabulated reference curve (e.g. graphitised carbon black, GCB) can be added
 later as a data file: register it in ``REFERENCE_CURVES`` (a plain
